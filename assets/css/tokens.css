@@ -1,0 +1,168 @@
+/* =====================================================================
+   TOKENS · Dos temas que se cambian según el personaje elegido
+   - Kuromi    (data-theme="kuromi"): versión OSCURA  · negro morado + rosado
+   - My Melody (data-theme="melody"): versión CLARA   · blanco + rosado chicle
+   Los componentes solo usan estas variables; cada tema las redefine.
+   ===================================================================== */
+:root {
+  /* Forma (común a ambos temas) */
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 16px;
+
+  --font: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Inter, sans-serif;
+  --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+
+/* ---------------------------------------------------------------------
+   KUROMI · Oscuro (por defecto)
+   --------------------------------------------------------------------- */
+:root,
+[data-theme="kuromi"] {
+  color-scheme: dark;
+
+  /* Texto fuerte / normal (en oscuro son claros) */
+  --ink-900: #F7EEF7;
+  --ink-800: #E9DCEC;
+  --purple-700: #9C8FE0;
+  --purple-600: #B7A9F2;
+  --purple-500: #8E7FD6;
+
+  /* Rosados */
+  --pink-200: #4A2944;       /* fondo de botones presionados */
+  --pink-300: #F0C1E1;       /* rosado pastel (acento) */
+  --pink-500: #E58FC4;       /* bordes activos e íconos */
+  --pink-600: #F09ACD;       /* texto de acento */
+  --pink-700: #F7B6DC;
+
+  /* Tintes para fondos y bordes (rosado-morado oscuro) */
+  --tint-50: #2A2033;
+  --tint-100: #35263F;
+  --tint-200: #45304F;
+  --tint-300: #6B4766;
+
+  /* Semánticos */
+  --bg: #15111D;
+  --glow: rgba(215, 127, 180, 0.13);
+  --surface: #211A2C;
+  --surface-soft: #1B1524;
+  --border: #352A44;
+  --border-strong: #4A3B5C;
+  --text: var(--ink-800);
+  --text-muted: #B9A3C4;
+  --text-faint: #8A7699;
+  --primary: #E07BB9;
+  --primary-hover: #EC97CA;
+  --on-primary: #1A1322;     /* texto sobre el rosado principal */
+  --accent: var(--pink-300);
+  --accent-hover: #F6D2EA;
+  --on-accent: #1F1A2E;      /* texto sobre el rosado pastel */
+  --accent-text: var(--pink-600);
+  --focus: 0 0 0 3px rgba(229, 143, 196, 0.42);
+
+  /* Encabezado, código y aviso */
+  --chrome-bg: #0D0A13;
+  --chrome-text: #FFFFFF;
+  --chrome-sub: #EEBEDC;
+  --chrome-btn-bg: rgba(255, 255, 255, 0.06);
+  --chrome-btn-border: rgba(255, 255, 255, 0.18);
+  --chrome-btn-hover: rgba(255, 255, 255, 0.14);
+  --chrome-btn-hover-border: rgba(255, 255, 255, 0.3);
+  --code-bg: #0D0A13;
+  --code-text: #FBE4F1;
+  --code-key: #EEBEDC;
+  --toast-bg: #F0C1E1;
+  --toast-text: #1F1A2E;
+  --toast-icon: #9A3F79;
+
+  --success: #63D4A8;
+  --success-bg: #17352C;
+  --success-border: #2C6B55;
+  --danger: #F47FA6;
+  --danger-bg: #3B1A2B;
+  --danger-border: #7A3655;
+  --warning: #EBB95E;
+  --warning-bg: #3A2C13;
+  --on-status: #14101B;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 18px 50px rgba(0, 0, 0, 0.55);
+  --backdrop: rgba(8, 6, 12, 0.7);
+}
+
+/* ---------------------------------------------------------------------
+   MY MELODY · Claro
+   --------------------------------------------------------------------- */
+[data-theme="melody"] {
+  color-scheme: light;
+
+  /* Texto: ciruela en vez de negro */
+  --ink-900: #4A2140;
+  --ink-800: #5E2D52;
+  --purple-700: #A0508C;
+  --purple-600: #B2579A;
+  --purple-500: #C77BB2;
+
+  /* Rosados chicle */
+  --pink-200: #FDE0EE;
+  --pink-300: #FBC3DE;
+  --pink-500: #F089BC;
+  --pink-600: #D14D8F;
+  --pink-700: #B53A77;
+
+  /* Tintes */
+  --tint-50: #FFF4FA;
+  --tint-100: #FFE6F2;
+  --tint-200: #FCD5E8;
+  --tint-300: #F6BCD9;
+
+  /* Semánticos */
+  --bg: #FFF7FB;
+  --glow: rgba(251, 195, 222, 0.6);
+  --surface: #FFFFFF;
+  --surface-soft: #FFFAFD;
+  --border: #F9DDEB;
+  --border-strong: var(--tint-300);
+  --text: var(--ink-800);
+  --text-muted: #96607F;
+  --text-faint: #C095AE;
+  --primary: var(--pink-600);
+  --primary-hover: var(--pink-700);
+  --on-primary: #FFFFFF;
+  --accent: var(--pink-300);
+  --accent-hover: #F8AFD2;
+  --on-accent: #4A2140;
+  --accent-text: var(--pink-600);
+  --focus: 0 0 0 3px rgba(240, 137, 188, 0.38);
+
+  /* Encabezado rosado claro, código y aviso */
+  --chrome-bg: #FFD3E8;
+  --chrome-text: #4A2140;
+  --chrome-sub: #A0457E;
+  --chrome-btn-bg: rgba(255, 255, 255, 0.55);
+  --chrome-btn-border: rgba(181, 58, 119, 0.25);
+  --chrome-btn-hover: rgba(255, 255, 255, 0.85);
+  --chrome-btn-hover-border: rgba(181, 58, 119, 0.45);
+  --code-bg: #FFF0F7;
+  --code-text: #5E2D52;
+  --code-key: #D14D8F;
+  --toast-bg: #4A2140;
+  --toast-text: #FFFFFF;
+  --toast-icon: #FBC3DE;
+
+  --success: #2E8B6A;
+  --success-bg: #E3F4EC;
+  --success-border: #9FD6BF;
+  --danger: #C0446F;
+  --danger-bg: #FBE6EE;
+  --danger-border: #F0B3C8;
+  --warning: #9A6410;
+  --warning-bg: #FBF0DC;
+  --on-status: #FFFFFF;
+
+  --shadow-sm: 0 1px 2px rgba(94, 45, 82, 0.06);
+  --shadow: 0 4px 18px rgba(209, 77, 143, 0.08);
+  --shadow-lg: 0 18px 50px rgba(74, 33, 64, 0.22);
+  --backdrop: rgba(74, 33, 64, 0.4);
+}

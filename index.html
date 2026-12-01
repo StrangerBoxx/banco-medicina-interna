@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Banco de Preguntas · Medicina Interna</title>
+  <script>
+    /* Aplica el tema guardado antes de pintar, para evitar parpadeo */
+    try { document.documentElement.dataset.theme = localStorage.getItem("banco.mascota") === "melody" ? "melody" : "kuromi"; } catch (e) {}
+  </script>
+  <link rel="icon" id="favicon" type="image/png" href="assets/img/kuromi.png" />
+  <link rel="stylesheet" href="assets/css/tokens.css" />
+  <link rel="stylesheet" href="assets/css/layout.css" />
+  <link rel="stylesheet" href="assets/css/components.css" />
+</head>
+<body>
+
+<!-- ============================ ENCABEZADO ============================ -->
+<header class="app-header">
+  <div class="container header-inner">
+    <div class="brand">
+      <div class="menu-wrap mascot-wrap">
+        <button class="brand-mark" id="btn-mascot" title="Cambiar personaje" aria-haspopup="true" aria-expanded="false">
+          <img id="mascot-img" src="assets/img/kuromi.png" alt="Personaje" width="34" height="34" />
+          <span class="mascot-caret" aria-hidden="true"><span data-icon="chevronDown"></span></span>
+        </button>
+        <div class="menu mascot-menu" id="mascot-menu" role="menu">
+          <div class="menu-title">Kuromi y My Melody</div>
+          <div class="mascot-options">
+            <button class="mascot-option" data-mascot="kuromi" role="menuitemradio"><img src="assets/img/kuromi.png" alt="" /><span>Kuromi</span></button>
+            <button class="mascot-option" data-mascot="melody" role="menuitemradio"><img src="assets/img/melody.png" alt="" /><span>My Melody</span></button>
+          </div>
+        </div>
+      </div>
+      <div>
+        <h1>Banco Medicina Interna</h1>
+        <p><span id="bank-total">0</span> preguntas · <span id="temas-total">0</span> clases</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="btn-open-upload" class="btn btn-accent on-dark">
+        <span data-icon="upload"></span><span class="btn-label">Subir preguntas</span>
+      </button>
+      <button id="btn-open-manage" class="btn on-dark" title="Ver, gestionar y eliminar preguntas">
+        <span data-icon="listChecks"></span><span class="btn-label">Preguntas</span>
+      </button>
+      <div class="menu-wrap">
+        <button id="btn-menu" class="btn on-dark" aria-haspopup="true" aria-expanded="false">
+          <span data-icon="database"></span><span class="btn-label">Banco</span><span data-icon="chevronDown"></span>
+        </button>
+        <div class="menu" id="bank-menu" role="menu">
+          <div class="menu-title">Plantillas</div>
+          <a class="menu-item" href="plantillas/Plantilla_Preguntas.docx" download role="menuitem"><span data-icon="file"></span>Plantilla Word (.docx)</a>
+          <button class="menu-item" id="btn-template-txt" role="menuitem"><span data-icon="file"></span>Plantilla de texto (.txt)</button>
+          <div class="menu-sep"></div>
+          <div class="menu-title">Respaldo</div>
+          <button class="menu-item" id="btn-export-json" role="menuitem"><span data-icon="download"></span>Descargar respaldo (.json)</button>
+          <button class="menu-item" id="btn-import-json" role="menuitem"><span data-icon="folder"></span>Cargar respaldo (.json)</button>
+          <button class="menu-item" id="btn-paste-json" role="menuitem"><span data-icon="clipboard"></span>Pegar texto JSON</button>
+          <div class="menu-sep"></div>
+          <button class="menu-item danger" id="btn-restore" role="menuitem"><span data-icon="reset"></span>Restaurar banco base</button>
+        </div>
+        <input type="file" id="file-input-json" accept=".json,application/json" hidden />
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- ============================ RENDIMIENTO ============================ -->
+  <section class="stats" aria-label="Rendimiento">
+    <div class="stat"><div class="stat-label">Filtradas</div><div class="stat-value" id="stat-visible">0</div></div>
+    <div class="stat"><div class="stat-label">Respondidas</div><div class="stat-value" id="stat-answered">0</div></div>
+    <div class="stat ok"><div class="stat-label">Correctas</div><div class="stat-value" id="stat-correct">0</div></div>
+    <div class="stat bad"><div class="stat-label">Incorrectas</div><div class="stat-value" id="stat-wrong">0</div></div>
+    <div class="stat score">
+      <div class="stat-label">Rendimiento</div>
+      <div class="stat-value" id="stat-pct">0%</div>
+      <div class="progress"><span id="stat-bar"></span></div>
+    </div>
+  </section>
+
+  <!-- ============================ FILTROS ============================ -->
+  <section class="panel filters" aria-label="Filtros">
+    <div class="panel-head">
+      <div class="panel-title"><span data-icon="filter"></span>Filtros</div>
+      <button id="btn-clear-filters" class="btn btn-ghost btn-sm"><span data-icon="eraser"></span>Limpiar filtros</button>
+    </div>
+
+    <div class="filter-block">
+      <span class="field-label">Evaluación</span>
+      <div class="segmented" id="seg-evaluacion" role="radiogroup" aria-label="Evaluación"></div>
+    </div>
+
+    <div class="filter-block filter-grid">
+      <div>
+        <label class="field-label" for="filter-especialidad">Especialidad</label>
+        <div class="select-wrap">
+          <select id="filter-especialidad" class="select"></select>
+          <span data-icon="chevronDown"></span>
+        </div>
+      </div>
+      <div>
+        <label class="field-label" for="filter-tema">Tema / clase</label>
+        <div class="select-wrap">
+          <select id="filter-tema" class="select"></select>
+          <span data-icon="chevronDown"></span>
+        </div>
+      </div>
+      <div>
+        <label class="field-label" for="filter-origen">Origen</label>
+        <div class="select-wrap">
+          <select id="filter-origen" class="select"></select>
+          <span data-icon="chevronDown"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="filter-block">
+      <label class="field-label" for="search-input">Buscar</label>
+      <div class="search">
+        <span data-icon="search"></span>
+        <input type="text" id="search-input" placeholder="Palabra clave: BLEE, R-CHOP, GRACE, FeNa, HRZE…" autocomplete="off" />
+        <button id="btn-clear-search" class="btn btn-ghost clear" title="Borrar búsqueda" hidden><span data-icon="x"></span></button>
+      </div>
+    </div>
+
+    <div class="active-filters" id="active-filters"></div>
+  </section>
+
+  <!-- ============================ BARRA DE ESTUDIO ============================ -->
+  <section class="panel study-bar" aria-label="Modo de estudio">
+    <div class="group">
+      <div class="segmented compact" id="seg-modo" role="radiogroup" aria-label="Modo de estudio">
+        <button data-value="practice" class="active"><span data-icon="eye"></span>Práctica</button>
+        <button data-value="exam"><span data-icon="graduation"></span>Ensayo</button>
+      </div>
+      <span class="result-count" id="result-count"></span>
+    </div>
+    <div class="group">
+      <button id="btn-shuffle" class="btn btn-sm"><span data-icon="shuffle"></span>Barajar</button>
+      <button id="btn-only-wrong" class="btn btn-sm" aria-pressed="false"><span data-icon="repeat"></span>Solo incorrectas</button>
+      <button id="btn-only-pending" class="btn btn-sm btn-pending" aria-pressed="false" title="Ver solo preguntas sin respuesta confirmada" hidden></button>
+      <button id="btn-reset-answers" class="btn btn-sm"><span data-icon="reset"></span>Reiniciar respuestas</button>
+      <button id="btn-finish-exam" class="btn btn-primary btn-sm" hidden><span data-icon="listChecks"></span>Corregir ensayo</button>
+    </div>
+  </section>
+
+  <!-- ============================ PREGUNTAS ============================ -->
+  <section id="questions-container" class="question-list" aria-live="polite"></section>
+</main>
+
+<!-- ============================ MODAL: SUBIR PREGUNTAS ============================ -->
+<div class="modal-backdrop" id="modal-upload">
+  <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="upload-title">
+    <div class="modal-head">
+      <div>
+        <h3 id="upload-title"><span data-icon="upload"></span>Subir mis preguntas</h3>
+        <p>Escribe en Word (.docx) o en un bloc de notas (.txt) con este formato. También puedes pegar el texto directo abajo.</p>
+      </div>
+      <button class="btn btn-ghost icon-btn" data-close="modal-upload" title="Cerrar"><span data-icon="x"></span></button>
+    </div>
+    <div class="modal-body">
+      <!-- Paso 1: a qué especialidad / tema van las preguntas -->
+      <section class="upload-target" aria-labelledby="target-title">
+        <div class="step-head">
+          <span class="step-num">1</span>
+          <div>
+            <b id="target-title">¿De qué son tus preguntas?</b>
+            <span>Elige la especialidad y el tema. Si no existen, créalos con <b>+ Nueva</b> / <b>+ Nuevo</b>.</span>
+          </div>
+        </div>
+
+        <div class="filter-grid">
+          <div>
+            <div class="field-row">
+              <label class="field-label" for="up-especialidad">Especialidad</label>
+              <button type="button" class="link-btn" id="btn-new-esp"><span data-icon="plus"></span>Nueva</button>
+            </div>
+            <div class="select-wrap">
+              <select id="up-especialidad" class="select"></select>
+              <span data-icon="chevronDown"></span>
+            </div>
+            <form class="inline-create" id="form-new-esp" hidden>
+              <input class="input" id="new-esp-name" placeholder="Ej: Neurología" maxlength="60" autocomplete="off" />
+              <div class="inline-actions">
+                <button type="button" class="btn btn-ghost btn-sm" data-cancel="form-new-esp">Cancelar</button>
+                <button type="submit" class="btn btn-primary btn-sm"><span data-icon="check"></span>Crear</button>
+              </div>
+            </form>
+          </div>
+
+          <div>
+            <div class="field-row">
+              <label class="field-label" for="up-tema">Tema / clase</label>
+              <button type="button" class="link-btn" id="btn-new-tema"><span data-icon="plus"></span>Nuevo</button>
+            </div>
+            <div class="select-wrap">
+              <select id="up-tema" class="select"></select>
+              <span data-icon="chevronDown"></span>
+            </div>
+            <form class="inline-create" id="form-new-tema" hidden>
+              <input class="input" id="new-tema-name" placeholder="Ej: Accidente cerebrovascular" maxlength="80" autocomplete="off" />
+              <div class="select-wrap">
+                <select id="new-tema-eval" class="select" aria-label="Evaluación del tema nuevo">
+                  <option value="prueba1">Prueba 1</option>
+                  <option value="prueba2">Prueba 2</option>
+                  <option value="examen" selected>Examen</option>
+                </select>
+                <span data-icon="chevronDown"></span>
+              </div>
+              <p class="inline-note" id="new-tema-note"></p>
+              <div class="inline-actions">
+                <button type="button" class="btn btn-ghost btn-sm" data-cancel="form-new-tema">Cancelar</button>
+                <button type="submit" class="btn btn-primary btn-sm"><span data-icon="check"></span>Crear</button>
+              </div>
+            </form>
+          </div>
+
+          <div>
+            <div class="field-row"><label class="field-label" for="up-origen">Origen</label></div>
+            <div class="select-wrap">
+              <select id="up-origen" class="select">
+                <option value="Mis Preguntas">Mis preguntas</option>
+                <option value="Oficial / Pauta">Oficial / Pauta</option>
+                <option value="Generada de Clase">Generada de clase</option>
+              </select>
+              <span data-icon="chevronDown"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="target-foot">
+          <span class="target-summary" id="target-summary"></span>
+        </div>
+
+        <!-- Convertir un PDF / Word / apuntes con ayuda de una IA -->
+        <div class="ai-guide" id="ai-guide">
+          <div class="ai-guide-title"><span data-icon="file"></span>¿Tienes las preguntas en un PDF, Word, foto o apuntes? Conviértelas con una IA:</div>
+          <ol class="ai-steps">
+            <li>
+              <span class="ai-n">1</span>
+              <div class="ai-body">
+                <span><b>Descarga o copia las instrucciones</b> de este tema.</span>
+                <div class="ai-actions">
+                  <button type="button" id="btn-template-tema" class="btn btn-primary btn-sm"><span data-icon="download"></span>Instrucciones para IA (.txt)</button>
+                  <button type="button" id="btn-copy-ia" class="btn btn-sm"><span data-icon="clipboard"></span>Copiar instrucciones</button>
+                </div>
+              </div>
+            </li>
+            <li>
+              <span class="ai-n">2</span>
+              <div class="ai-body"><span>Abre <b>ChatGPT, Gemini o Claude</b>, pega las instrucciones (o adjunta el .txt) y <b>adjunta tu PDF, Word o apuntes</b>.</span></div>
+            </li>
+            <li>
+              <span class="ai-n">3</span>
+              <div class="ai-body"><span>Copia lo que te responda la IA y <b>pégalo en el cuadro de abajo</b> → <b>Revisar preguntas</b>.</span></div>
+            </li>
+          </ol>
+          <button type="button" class="link-btn" id="btn-template-manual"><span data-icon="download"></span>¿Prefieres escribirlas tú? Descarga la plantilla para escribir a mano</button>
+        </div>
+      </section>
+
+      <div class="step-head step-2">
+        <span class="step-num">2</span>
+        <div>
+          <b>Pega o sube tus preguntas</b>
+          <span>Pega aquí la respuesta de la IA, sube tu archivo .txt / .docx, o escribe con este formato.</span>
+        </div>
+      </div>
+
+      <div class="format-grid">
+<div class="format-example"><span class="k">TEMA: 22</span>
+
+<span class="k">1.</span> Paciente de 72 años con disnea, ortopnea
+y edema de extremidades. ¿Qué examen
+apoya mejor el diagnóstico?
+a) Troponina
+<span class="ok">*b) BNP / NT-proBNP</span>
+c) Dímero D
+d) Procalcitonina
+<span class="k">EXPLICACIÓN:</span> El BNP se eleva por
+distensión ventricular en la IC.
+
+<span class="k">2.</span> ¿Cuál es la siguiente pregunta?
+a) Alternativa
+b) Alternativa
+c) Alternativa
+<span class="k">RESPUESTA: c</span></div>
+        <ul class="format-rules">
+          <li><span data-icon="tag"></span><span><b>TEMA:</b> opcional si ya lo elegiste arriba. Sirve para mezclar temas en un mismo archivo: <code>TEMA: 22</code>, <code>TEMA: E4</code> o <code>TEMA: N1</code> (temas nuevos). Vale hasta que escribas otro.</span></li>
+          <li><span data-icon="file"></span><span><b>Pregunta:</b> empieza con un número <code>1.</code> <code>2)</code>… y puede ocupar varias líneas.</span></li>
+          <li><span data-icon="listChecks"></span><span><b>Alternativas:</b> <code>a)</code> <code>b)</code> <code>c)</code>… (de 2 a 6).</span></li>
+          <li><span data-icon="checkCircle"></span><span><b>Correcta:</b> un <code>*</code> adelante, <code>RESPUESTA: c</code>, o en Word déjala en <b>negrita</b>. ¿No la sabes? No marques ninguna: queda <b>pendiente</b> y la confirmas al estudiar.</span></li>
+          <li><span data-icon="info"></span><span><b>EXPLICACIÓN:</b> opcional, al final de cada pregunta. <b>ORIGEN: Pauta</b> si viene de una prueba oficial.</span></li>
+          <li><span data-icon="book"></span><span><b>Caso clínico:</b> escribe <code>Caso 1</code> en su línea, luego el caso y después sus preguntas. El caso aparece en todas ellas hasta el próximo <code>Caso</code>, <code>TEMA:</code> o <code>FIN CASO</code>. Puedes pegar directo desde el PDF: las alternativas pegadas en una línea se separan solas.</span></li>
+        </ul>
+      </div>
+
+      <details class="temas-list" id="temas-list">
+        <summary><span data-icon="book"></span>Ver lista de temas y qué escribir en TEMA:</summary>
+        <div class="temas-cols" id="temas-cols"></div>
+      </details>
+
+      <div class="drop-zone" id="drop-zone" tabindex="0" role="button">
+        <span data-icon="upload"></span>
+        <strong>Arrastra aquí tu archivo .docx o .txt</strong>
+        <span>o haz clic para elegirlo</span>
+      </div>
+      <input type="file" id="file-input-doc" accept=".docx,.txt,.md,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden />
+
+      <textarea id="upload-textarea" class="textarea" spellcheck="false" placeholder="…o pega aquí la respuesta de la IA o el texto de tus preguntas (puedes corregirlo aquí antes de guardar)"></textarea>
+
+      <div class="modal-foot">
+        <button id="btn-template-txt-2" class="btn btn-ghost btn-sm"><span data-icon="download"></span>Plantilla general</button>
+        <div class="group">
+          <button class="btn" data-close="modal-upload">Cancelar</button>
+          <button id="btn-parse" class="btn btn-primary"><span data-icon="eye"></span>Revisar preguntas</button>
+        </div>
+      </div>
+
+      <div id="upload-preview"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ MODAL: GESTIONAR MIS PREGUNTAS ============================ -->
+<div class="modal-backdrop" id="modal-manage">
+  <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="manage-title">
+    <div class="modal-head">
+      <div>
+        <h3 id="manage-title"><span data-icon="listChecks"></span>Preguntas del banco</h3>
+        <p>Todas las preguntas, por especialidad y tema. Abre un tema para verlas, y marca las que quieras eliminar.</p>
+      </div>
+      <button class="btn btn-ghost icon-btn" data-close="modal-manage" title="Cerrar"><span data-icon="x"></span></button>
+    </div>
+    <div class="modal-body">
+      <div class="manage-toolbar">
+        <div class="search">
+          <span data-icon="search"></span>
+          <input type="text" id="manage-search" placeholder="Buscar en las preguntas…" autocomplete="off" />
+        </div>
+        <div class="segmented compact" id="manage-origen" role="radiogroup" aria-label="Origen"></div>
+      </div>
+      <div class="manage-actions">
+        <label class="check-all"><input type="checkbox" id="manage-check-all" /> Seleccionar todo lo filtrado</label>
+        <span class="manage-summary" id="manage-summary"></span>
+        <div class="group">
+          <button id="btn-manage-expand" class="btn btn-ghost btn-sm"><span data-icon="chevronDown"></span><span>Abrir todos</span></button>
+          <button id="btn-manage-delete" class="btn btn-danger btn-sm" disabled><span data-icon="trash"></span>Eliminar seleccionadas</button>
+        </div>
+      </div>
+      <div id="manage-list" class="manage-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ MODAL: PEGAR JSON ============================ -->
+<div class="modal-backdrop" id="modal-json">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="json-title">
+    <div class="modal-head">
+      <div>
+        <h3 id="json-title"><span data-icon="clipboard"></span>Pegar lote de preguntas (JSON)</h3>
+        <p>Para respaldos o lotes ya en formato JSON. Para escribir preguntas nuevas usa “Subir preguntas”.</p>
+      </div>
+      <button class="btn btn-ghost icon-btn" data-close="modal-json" title="Cerrar"><span data-icon="x"></span></button>
+    </div>
+    <div class="modal-body">
+      <textarea id="json-textarea" class="textarea" placeholder='[{"id":"...", "temaId": 22, "origen": "Oficial / Pauta", "pregunta": "...", "opciones": ["A","B","C","D"], "correcta": 0, "explicacion": "..."}]'></textarea>
+      <div class="modal-foot">
+        <span></span>
+        <div class="group">
+          <button class="btn" data-close="modal-json">Cancelar</button>
+          <button id="btn-save-json" class="btn btn-primary"><span data-icon="save"></span>Guardar en el banco</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"><span data-icon="checkCircle"></span><span id="toast-text"></span></div>
+
+<!-- ============================ SCRIPTS (orden: modelos → vistas → controladores) ============================ -->
+<!-- Modelos -->
+<script src="app/models/temas.model.js"></script>
+<script src="app/models/bancoBase.data.js"></script>
+<script src="app/models/banco.model.js"></script>
+<script src="app/models/importador.model.js"></script>
+<!-- Vistas -->
+<script src="app/views/icons.view.js"></script>
+<script src="app/views/ui.view.js"></script>
+<script src="app/views/filtros.view.js"></script>
+<script src="app/views/preguntas.view.js"></script>
+<script src="app/views/importar.view.js"></script>
+<script src="app/views/gestionar.view.js"></script>
+<script src="app/views/mascota.view.js"></script>
+<!-- Controladores -->
+<script src="app/controllers/estudio.controller.js"></script>
+<script src="app/controllers/importar.controller.js"></script>
+<script src="app/controllers/gestionar.controller.js"></script>
+<!-- Arranque -->
+<script src="app/main.js"></script>
+</body>
+</html>
